@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Techub News × Pretext AI 文本流革命</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .demo-area {
+            padding: 40px;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .text-content {
+            font-size: 16px;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        .floating-logo {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: move;
+            user-select: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: absolute;
+            z-index: 10;
+        }
+
+        .floating-logo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .controls button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            max-width: 300px;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .info-item {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI 文本流革命</h1>
+            <p>Techub News × Pretext 智能布局演示</p>
+        </div>
+        
+        <div class="demo-area" id="demoArea">
+            <div class="floating-logo" id="floatingLogo">
+                <img src="techub news.jpg" 
+                     alt="Techub News Logo" 
+                     style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            </div>
+            <div class="text-content" id="textContent">
+                <!-- 文本内容将由 JavaScript 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <h3>实时信息</h3>
+        <div class="info-item">
+            <span class="info-label">文本行数:</span>
+            <span class="info-value" id="lineCount">0</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Logo位置:</span>
+            <span class="info-value" id="logoPosition">(0, 0)</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">容器宽度:</span>
+            <span class="info-value" id="containerWidth">0</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">计算耗时:</span>
+            <span class="info-value" id="calcTime">0ms</span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="resetBtn">🏠 重置位置</button>
+        <button id="addTextBtn">📝 添加文本</button>
+        <button id="toggleModeBtn">🔄 切换模式</button>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>
