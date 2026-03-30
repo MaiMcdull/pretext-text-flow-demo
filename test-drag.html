@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拖拽测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            border: 2px solid #333;
+            background: #f0f0f0;
+        }
+        
+        .draggable {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: move;
+            user-select: none;
+            z-index: 10;
+        }
+        
+        .info {
+            margin-top: 20px;
+            padding: 10px;
+            background: white;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h1>拖拽功能测试</h1>
+    
+    <div class="container" id="container">
+        <div class="draggable" id="draggable">拖我</div>
+    </div>
+    
+    <div class="info">
+        <p>位置: <span id="position">(0, 0)</span></p>
+        <p>状态: <span id="status">就绪</span></p>
+    </div>
+    
+    <script>
+        const draggable = document.getElementById('draggable');
+        const container = document.getElementById('container');
+        const positionEl = document.getElementById('position');
+        const statusEl = document.getElementById('status');
+        
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let position = { x: 0, y: 0 };
+        
+        draggable.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            dragOffset.x = e.clientX - position.x;
+            dragOffset.y = e.clientY - position.y;
+            draggable.style.cursor = 'grabbing';
+            statusEl.textContent = '拖拽中...';
+            
+            // 防止文本选择
+            e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                position.x = e.clientX - dragOffset.x;
+                position.y = e.clientY - dragOffset.y;
+                
+                // 边界检查
+                const containerRect = container.getBoundingClientRect();
+                const draggableRect = draggable.getBoundingClientRect();
+                
+                position.x = Math.max(0, Math.min(position.x, 
+                    containerRect.width - draggableRect.width));
+                position.y = Math.max(0, Math.min(position.y, 
+                    containerRect.height - draggableRect.height));
+                
+                draggable.style.left = position.x + 'px';
+                draggable.style.top = position.y + 'px';
+                
+                positionEl.textContent = `(${Math.round(position.x)}, ${Math.round(position.y)})`;
+            }
+        });
+        
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                draggable.style.cursor = 'move';
+                statusEl.textContent = '已释放';
+            }
+        });
+    </script>
+</body>
+</html>
